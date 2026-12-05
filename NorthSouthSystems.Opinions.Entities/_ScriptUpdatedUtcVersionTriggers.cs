@@ -67,7 +67,10 @@ public static partial class ScriptUpdatedUtcVersionTriggers
         foreach (string filePath in sqlFilePaths)
         {
             string text = File.ReadAllText(filePath);
-            string relativePath = Path.GetRelativePath(sqlProjectRootDirectory, filePath);
+
+            // Standardize directory separators so that Linux and Windows results are identical.
+            string relativePath = Path.GetRelativePath(sqlProjectRootDirectory, filePath)
+                .Replace(Path.DirectorySeparatorChar, '/');
 
             var createTableMatches = CreateTableRegex.Matches(text);
 
