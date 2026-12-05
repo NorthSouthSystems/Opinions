@@ -351,7 +351,7 @@
           "Microsoft.Extensions.Caching.Memory": "[11.0.0, )",
           "Microsoft.Extensions.Options.ConfigurationExtensions": "[11.0.0, )",
           "Nerdbank.MessagePack": "[1.4.104, )",
-          "NorthSouthSystems.MessagePackable": "[1.1.39-beta, )",
+          "NorthSouthSystems.MessagePackable": "[1.1.47-beta, )",
           "NorthSouthSystems.Opinions.BCL": "[1.0.0, )",
           "NorthSouthSystems.Opinions.Entities.Vogen": "[1.0.0, )",
           "NorthSouthSystems.Opinions.FluentValidation": "[1.0.0, )",
@@ -451,9 +451,9 @@
       },
       "NorthSouthSystems.MessagePackable": {
         "type": "CentralTransitive",
-        "requested": "[1.1.39-beta, )",
-        "resolved": "1.1.39-beta",
-        "contentHash": "+ETIfYgtvzoaBl5ugMMZ/dHDes3rijaOESbsvvCUqWyIFu1GI1t3UcloQdLGG+eX1Dbn5aGvUK70AxyR9ouVkQ==",
+        "requested": "[1.1.47-beta, )",
+        "resolved": "1.1.47-beta",
+        "contentHash": "44bdiMSpCXmES956IDuq32cnB5B0kUk5WS4ntBWoStKCQI7mX2uOyD4lpzZRSaeGhVoAexeozQN+a7DaTKDocA==",
         "dependencies": {
           "Nerdbank.MessagePack": "1.4.104",
           "NorthSouthSystems.Text": "8.0.1",

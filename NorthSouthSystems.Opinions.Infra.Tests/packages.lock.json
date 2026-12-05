@@ -295,7 +295,7 @@
       "northsouthsystems.opinions.infra.abstractions": {
         "type": "Project",
         "dependencies": {
-          "NorthSouthSystems.MessagePackable": "[1.1.39-beta, )",
+          "NorthSouthSystems.MessagePackable": "[1.1.47-beta, )",
           "NorthSouthSystems.Opinions.Scrutor": "[1.0.0, )",
           "NorthSouthSystems.Text": "[8.0.1, )",
           "Scrutor": "[7.0.0, )",
@@ -364,9 +364,9 @@
       },
       "NorthSouthSystems.MessagePackable": {
         "type": "CentralTransitive",
-        "requested": "[1.1.39-beta, )",
-        "resolved": "1.1.39-beta",
-        "contentHash": "+ETIfYgtvzoaBl5ugMMZ/dHDes3rijaOESbsvvCUqWyIFu1GI1t3UcloQdLGG+eX1Dbn5aGvUK70AxyR9ouVkQ==",
+        "requested": "[1.1.47-beta, )",
+        "resolved": "1.1.47-beta",
+        "contentHash": "44bdiMSpCXmES956IDuq32cnB5B0kUk5WS4ntBWoStKCQI7mX2uOyD4lpzZRSaeGhVoAexeozQN+a7DaTKDocA==",
         "dependencies": {
           "Nerdbank.MessagePack": "1.4.104",
           "NorthSouthSystems.Text": "8.0.1",
