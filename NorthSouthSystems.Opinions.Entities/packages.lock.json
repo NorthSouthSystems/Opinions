@@ -38,9 +38,9 @@
       },
       "Microsoft.VisualStudio.Threading.Analyzers": {
         "type": "Direct",
-        "requested": "[18.12.1, )",
-        "resolved": "18.12.1",
-        "contentHash": "sQt7NpnselT1gP1a7bTfhmfHYV0jbavst/8mOoWTMSjXhXzWPssqgBoIwrxNsgJUa7XQzD2raSRMAFfmlepxNw=="
+        "requested": "[18.13.4, )",
+        "resolved": "18.13.4",
+        "contentHash": "R/EkzNp9FRxDC5m81PVtytvlXgy04CKEv6YL4gvcooK1/UcfFfMyN6dec27O4kcmRc7dhooZZ2jkRsE2Ajv9uw=="
       },
       "Nerdbank.GitVersioning": {
         "type": "Direct",
@@ -50,9 +50,9 @@
       },
       "Nerdbank.MessagePack": {
         "type": "Direct",
-        "requested": "[1.4.104, )",
-        "resolved": "1.4.104",
-        "contentHash": "+cRgY8dL0AY0jJPTDfDE9EWBiqDFPd3kCSOSxYv0n/6JB6vj2T95c9c+4OcDFaPiGSCSAHsSpa0KZ28mlip/DQ==",
+        "requested": "[1.4.108, )",
+        "resolved": "1.4.108",
+        "contentHash": "X5L8X7GQ/f3bYaxwuB4vT/ZdlshFjnNMllVcsest861RZ5AYr+Q6b5TpLbqIdgUOj60ejy+IQCaNn02zI8SM5A==",
         "dependencies": {
           "Microsoft.VisualStudio.Validation": "17.13.22",
           "PolyType": "1.4.1"

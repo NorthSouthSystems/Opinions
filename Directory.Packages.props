@@ -18,16 +18,16 @@
         <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="$(DotNetVersion)" />
         <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="$(DotNetVersion)" />
         <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
-        <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
+        <PackageVersion Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.13.4" />
         <PackageVersion Include="morelinq" Version="4.4.0" />
         <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
-        <PackageVersion Include="Nerdbank.MessagePack" Version="1.4.104" />
+        <PackageVersion Include="Nerdbank.MessagePack" Version="1.4.108" />
         <PackageVersion Include="NorthSouthSystems.MessagePackable" Version="1.1.47-beta" />
         <PackageVersion Include="NorthSouthSystems.Text" Version="8.0.1" />
         <PackageVersion Include="NuGet.Protocol" Version="8.0.0" />
         <PackageVersion Include="PolyType" Version="1.4.1" />
         <PackageVersion Include="Scrutor" Version="7.0.0" />
-        <PackageVersion Include="StackExchange.Redis" Version="3.4.35" />
+        <PackageVersion Include="StackExchange.Redis" Version="3.5.0" />
         <PackageVersion Include="System.IO.Hashing" Version="$(DotNetVersion)" />
         <!-- Verify 33+ uses SponsorCheck to "enforce" the "Open Source Maintenance Fee". There are exceptions for -->
         <!-- open source and small revenue (all of NSS current uses), but for now, we'll simply avoid those versions. -->
