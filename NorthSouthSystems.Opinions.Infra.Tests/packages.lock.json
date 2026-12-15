@@ -283,7 +283,7 @@
         "dependencies": {
           "Azure.Storage.Blobs": "[12.30.2, )",
           "FluentValidation": "[12.2.0, )",
-          "K4os.Compression.LZ4": "[1.3.8, )",
+          "K4os.Compression.LZ4": "[1.3.9, )",
           "NorthSouthSystems.Opinions.BCL": "[1.0.0, )",
           "NorthSouthSystems.Opinions.Infra.Abstractions": "[1.0.0, )",
           "NorthSouthSystems.Opinions.Scrutor": "[1.0.0, )",
@@ -333,9 +333,9 @@
       },
       "K4os.Compression.LZ4": {
         "type": "CentralTransitive",
-        "requested": "[1.3.8, )",
-        "resolved": "1.3.8",
-        "contentHash": "LhwlPa7c1zs1OV2XadMtAWdImjLIsqFJPoRcIWAadSRn0Ri1DepK65UbWLPmt4riLqx2d40xjXRk0ogpqNtK7g=="
+        "requested": "[1.3.9, )",
+        "resolved": "1.3.9",
+        "contentHash": "fcOY8oIhQu8NtFUZzylSziWi3Dhjm1pfVGu2ocEwASBVlayYrqd/ltdyPaSotaA9izk9vQEQvNG91ICNZ0p+vg=="
       },
       "Microsoft.Extensions.Options.ConfigurationExtensions": {
         "type": "CentralTransitive",
