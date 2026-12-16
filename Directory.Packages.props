@@ -24,7 +24,7 @@
         <PackageVersion Include="Nerdbank.MessagePack" Version="1.4.108" />
         <PackageVersion Include="NorthSouthSystems.MessagePackable" Version="1.1.47-beta" />
         <PackageVersion Include="NorthSouthSystems.Text" Version="8.0.1" />
-        <PackageVersion Include="NuGet.Protocol" Version="8.0.0" />
+        <PackageVersion Include="NuGet.Protocol" Version="8.0.1" />
         <PackageVersion Include="PolyType" Version="1.4.1" />
         <PackageVersion Include="Scrutor" Version="7.0.0" />
         <PackageVersion Include="StackExchange.Redis" Version="3.5.0" />
