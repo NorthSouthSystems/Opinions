@@ -4,6 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 
 namespace NorthSouthSystems.Entities;
 
@@ -40,10 +41,10 @@ public sealed partial class RepositoryTrackedCacheVersionProvider(
 
     private async Task PollAsync(bool isInitialize, CancellationToken cancellationToken)
     {
+        using var activity = Telemetry.For<RepositoryTrackedCacheVersionProvider>().Poll.Execute.RecordAndStart();
+
         try
         {
-            Log.InProgress(logger);
-
             var scope = Throw.IfNull(serviceScopeFactory).CreateAsyncScope();
             await using var _ = scope.ConfigureAwait(false);
 
@@ -61,12 +62,16 @@ public sealed partial class RepositoryTrackedCacheVersionProvider(
                     (_, currentVersion) => Math.Max(currentVersion, version.Updated.Version));
             }
 
-            Log.Success(logger, versions.Length);
+            activity?.SetTag(nameof(NorthSouthSystems) + ".Versions", versions.Length);
         }
 #pragma warning disable CA1031 // Exceptions shall not escape and "kill" this BackgroundService.
         catch (Exception exception)
         {
             Log.Failure(logger, exception);
+
+            activity
+                ?.SetStatus(ActivityStatusCode.Error)
+                .AddException(exception);
 
             if (isInitialize)
                 throw;
@@ -76,12 +81,6 @@ public sealed partial class RepositoryTrackedCacheVersionProvider(
 
     private static partial class Log
     {
-        [LoggerMessage(LogLevel.Information, "Polling in progress")]
-        internal static partial void InProgress(ILogger logger);
-
-        [LoggerMessage(LogLevel.Information, "Polling success: {count}")]
-        internal static partial void Success(ILogger logger, int count);
-
         [LoggerMessage(LogLevel.Warning, "Polling failure")]
         internal static partial void Failure(ILogger logger, Exception exception);
     }

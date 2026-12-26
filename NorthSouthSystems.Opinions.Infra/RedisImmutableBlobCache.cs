@@ -10,14 +10,21 @@ namespace NorthSouthSystems.Infra;
 public sealed class RedisImmutableBlobCache([FromKeyedServices(nameof(RedisImmutableBlobCache))] IDatabase database)
     : IImmutableBlobCache
 {
+    private static readonly Telemetry Telemetry = Telemetry.For<RedisImmutableBlobCache>();
+
     public async Task<ImmutableBlobPickled?> TryReadAsync(
         UInt128 xxHash128,
         CancellationToken cancellationToken)
     {
         Throw.IfNull(database);
 
+        using var activity = Telemetry.Cache.Get.RecordAndStart();
+
         var key = (RedisKey)xxHash128.ToBytesBigEndian();
         var value = await database.StringGetAsync(key).ConfigureAwait(false);
+
+        if (!value.HasValue)
+            Telemetry.Cache.Miss.Record();
 
         return RedisValueToImmutableBlobPickled(xxHash128, value);
     }
@@ -28,11 +35,15 @@ public sealed class RedisImmutableBlobCache([FromKeyedServices(nameof(RedisImmut
     {
         Throw.IfNull(database);
 
+        using var activity = Telemetry.Cache.Get.RecordAndStart(xxHash128s.Length);
+
         var keys = xxHash128s
             .Select(hash => (RedisKey)hash.ToBytesBigEndian())
             .ToArray();
 
         var values = await database.StringGetAsync(keys).ConfigureAwait(false);
+
+        Telemetry.Cache.Miss.Record(values.Count(v => !v.HasValue));
 
         return [.. xxHash128s.EquiZip(values, RedisValueToImmutableBlobPickled)];
     }
@@ -42,6 +53,8 @@ public sealed class RedisImmutableBlobCache([FromKeyedServices(nameof(RedisImmut
         Throw.IfNull(database);
         Throw.IfNull(blobPickled);
 
+        using var activity = Telemetry.Cache.Set.RecordAndStart();
+
         var kvp = ImmutableBlobPickledToRedisKeyValue(blobPickled);
 
         return database.StringSetAsync(kvp.Key, kvp.Value);
@@ -50,6 +63,8 @@ public sealed class RedisImmutableBlobCache([FromKeyedServices(nameof(RedisImmut
     public Task WriteAsync(ImmutableArray<ImmutableBlobPickled> blobPickleds, CancellationToken cancellationToken)
     {
         Throw.IfNull(database);
+
+        using var activity = Telemetry.Cache.Set.RecordAndStart(blobPickleds.Length);
 
         var kvps = blobPickleds
             .Select(ImmutableBlobPickledToRedisKeyValue)

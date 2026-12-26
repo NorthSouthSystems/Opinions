@@ -9,6 +9,8 @@ namespace NorthSouthSystems.Infra;
 [ScanRegisterSingleton]
 public sealed class ReadThroughImmutableBlobCache(IImmutableBlobCache blobCache, IImmutableBlobStorage blobStorage)
 {
+    private static readonly Telemetry Telemetry = Telemetry.For<ReadThroughImmutableBlobCache>();
+
     public async Task<IReadOnlyDictionary<UInt128, ImmutableBlobPickled>> ReadThroughAsync(
         ImmutableArray<UInt128> xxHash128s,
         CancellationToken cancellationToken)
@@ -19,6 +21,8 @@ public sealed class ReadThroughImmutableBlobCache(IImmutableBlobCache blobCache,
 
         if (xxHash128s.Length == 0)
             return FrozenDictionary<UInt128, ImmutableBlobPickled>.Empty;
+
+        using var activity = Telemetry.Cache.Get.RecordAndStart(xxHash128s.Length);
 
         var blobPickledsByXxHash128 = await TryGetBlobCacheAsync(xxHash128s, cancellationToken).ConfigureAwait(false);
         await ReadBlobStorageAsync(blobPickledsByXxHash128, cancellationToken).ConfigureAwait(false);
@@ -39,13 +43,15 @@ public sealed class ReadThroughImmutableBlobCache(IImmutableBlobCache blobCache,
         Dictionary<UInt128, ImmutableBlobPickled?> blobPickledsByXxHash128,
         CancellationToken cancellationToken)
     {
-        var reads = blobPickledsByXxHash128.Where(kvp => kvp.Value is null)
-            .Select(kvp => blobStorage.ReadAsync(kvp.Key, cancellationToken));
+        var misses = blobPickledsByXxHash128.Where(kvp => kvp.Value is null).ToImmutableArray();
 
-        var blobPickleds = await Task.WhenAll(reads).ConfigureAwait(false);
-
-        if (blobPickleds.Length == 0)
+        if (misses.Length == 0)
             return;
+
+        using var activity = Telemetry.Cache.Miss.RecordAndStart(misses.Length);
+
+        var reads = misses.Select(kvp => blobStorage.ReadAsync(kvp.Key, cancellationToken));
+        var blobPickleds = await Task.WhenAll(reads).ConfigureAwait(false);
 
         // If we've made it this far, these blobs are not in the blobCache (barring a race), so fire-and-forget write.
         _ = blobCache.WriteAsync([.. blobPickleds], CancellationToken.None);

@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System.Diagnostics;
 
 namespace NorthSouthSystems.Entities;
 
@@ -65,10 +66,10 @@ public sealed partial class RepositoryTimeProvider(
 
     private async Task PollAsync(bool isInitialize, CancellationToken cancellationToken)
     {
+        using var activity = Telemetry.For<RepositoryTimeProvider>().Poll.Execute.RecordAndStart();
+
         try
         {
-            Log.InProgress(logger);
-
             var scope = Throw.IfNull(serviceScopeFactory).CreateAsyncScope();
             await using var _ = scope.ConfigureAwait(false);
 
@@ -99,12 +100,18 @@ public sealed partial class RepositoryTimeProvider(
             var systemUtcNow = TimeProvider.System.GetUtcNow();
             var repositoryUtcNow = time.GetUtcNow();
 
-            Log.Success(logger, systemUtcNow - repositoryUtcNow, systemUtcNow, repositoryUtcNow);
+            activity
+                ?.SetTag(nameof(NorthSouthSystems) + ".SystemUtcNow", systemUtcNow.ToString("O"))
+                .SetTag(nameof(NorthSouthSystems) + ".RepositoryUtcNow", repositoryUtcNow.ToString("O"));
         }
 #pragma warning disable CA1031 // Exceptions shall not escape and "kill" this BackgroundService.
         catch (Exception exception)
         {
             Log.Failure(logger, exception);
+
+            activity
+                ?.SetStatus(ActivityStatusCode.Error)
+                .AddException(exception);
 
             if (isInitialize)
                 throw;
@@ -114,18 +121,6 @@ public sealed partial class RepositoryTimeProvider(
 
     private static partial class Log
     {
-        [LoggerMessage(LogLevel.Information, "Polling in progress")]
-        internal static partial void InProgress(ILogger logger);
-
-        [LoggerMessage(
-            LogLevel.Information,
-            "Polling success: {delta:c}\n{systemUtcNow:o} system\n{repositoryUtcNow:o} repository")]
-        internal static partial void Success(
-            ILogger logger,
-            TimeSpan delta,
-            DateTimeOffset systemUtcNow,
-            DateTimeOffset repositoryUtcNow);
-
         [LoggerMessage(LogLevel.Warning, "Polling failure")]
         internal static partial void Failure(ILogger logger, Exception exception);
     }

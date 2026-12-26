@@ -31,13 +31,19 @@ public abstract class TrackedCache<TValue>(
         base.GetOrCreateAsync(Key, (_, ct) => factory(ct));
 }
 
-public abstract class TrackedCache<TKey, TValue>(
-    ITrackedCacheVersionProvider versionProvider,
-    ILoggerFactory loggerFactory,
-    MemoryCacheOptions? cacheOptions = null)
-    : IDisposable
+public abstract class TrackedCache<TKey, TValue> : IDisposable
     where TKey : notnull
 {
+    protected TrackedCache(
+        ITrackedCacheVersionProvider versionProvider,
+        ILoggerFactory loggerFactory,
+        MemoryCacheOptions? cacheOptions = null)
+    {
+        _telemetry = Telemetry.For(GetType());
+        _versionProvider = Throw.IfNull(versionProvider);
+        _cache = new(cacheOptions ?? new(), loggerFactory);
+    }
+
     public void Dispose()
     {
         Dispose(true);
@@ -50,10 +56,14 @@ public abstract class TrackedCache<TKey, TValue>(
             _cache.Dispose();
     }
 
+    private readonly Telemetry _telemetry;
+
+    private readonly ITrackedCacheVersionProvider _versionProvider;
+
     private readonly Lock _lock = new();
     private int _version = int.MinValue;
 
-    private readonly MemoryCache _cache = new(cacheOptions ?? new(), loggerFactory);
+    private readonly MemoryCache _cache;
     private readonly ConcurrentDictionary<TKey, Lazy<Task<TValue>>> _createsInProgress = new();
 
     protected abstract TKey KeySelector(TValue value);
@@ -62,6 +72,8 @@ public abstract class TrackedCache<TKey, TValue>(
 
     public bool TryGet(TKey key, out TValue value)
     {
+        _telemetry.Cache.Get.Record();
+
         value = default!;
 
         int entryVersion;
@@ -70,7 +82,7 @@ public abstract class TrackedCache<TKey, TValue>(
         if (!_cache.TryGetValue(key, out object? untyped))
             return false;
 
-        int trackedVersion = Throw.IfNull(versionProvider).GetVersion(GetType());
+        int trackedVersion = _versionProvider.GetVersion(GetType());
 
         if (entryVersion == trackedVersion)
         {
@@ -81,15 +93,21 @@ public abstract class TrackedCache<TKey, TValue>(
             return true;
         }
 
+        bool stale = false;
+
         lock (_lock)
         {
             if (_version < trackedVersion)
             {
+                stale = true;
                 _version = trackedVersion;
                 _cache.Clear();
                 _createsInProgress.Clear();
             }
         }
+
+        if (stale)
+            _telemetry.Cache.Stale.Record();
 
         return false;
     }
@@ -109,6 +127,8 @@ public abstract class TrackedCache<TKey, TValue>(
 
         if (TryGet(key, out var existing))
             return Task.FromResult(existing);
+
+        using var activity = _telemetry.Cache.Miss.RecordAndStart();
 
         // The "Lazy" pattern here guarantees that exactly one invocation of CreateAsync occurs; however, per the
         // ConcurrentDictionary docs, it is possible that multiple Lazy instances are constructed (but only one will
@@ -183,6 +203,8 @@ public abstract class TrackedCache<TKey, TValue>(
     {
         Throw.IfNull(factory);
 
+        using var activity = _telemetry.Cache.Set.RecordAndStart();
+
         // We only cache if we are on the "entry version". If a potential race-condition occurred, we remove our key.
         int entryVersion;
         lock (_lock) entryVersion = _version;
@@ -220,6 +242,8 @@ public abstract class TrackedCache<TKey, TValue>(
     public async Task<ImmutableArray<TValue>> SetWhenNotNullAsync(Func<Task<ImmutableArray<TValue>>> factory)
     {
         Throw.IfNull(factory);
+
+        using var activity = _telemetry.Cache.Set.RecordAndStart();
 
         // We only cache if we are on the "entry version". If a potential race-condition occurred, we remove our key.
         int entryVersion;
