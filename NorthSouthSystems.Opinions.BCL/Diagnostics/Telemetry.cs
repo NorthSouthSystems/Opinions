@@ -150,9 +150,9 @@ public sealed class TelemetryForCountedOperation
         _items?.Add(count, _typeFullNameTag);
     }
 
-    private static Activity? SetTag(Activity? activity, int count)
+    private Activity? SetTag(Activity? activity, int count)
     {
-        if (activity?.IsAllDataRequested == true)
+        if (_items is not null && activity?.IsAllDataRequested == true)
             activity.SetTag("NorthSouthSystems.Items", count);
 
         return activity;
